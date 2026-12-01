@@ -48,6 +48,11 @@ lib.extendMkDerivation {
       helmChartDirs = if chartDir != null then [ chartDir ] else chartDirs;
       helmLintFlags = args.helmLintFlags or [ "--strict" ];
 
+      passthru = {
+        inherit appVersion;
+      }
+      // (args.passthru or { });
+
       meta = {
         inherit (kubernetes-helm.meta) platforms;
       }
