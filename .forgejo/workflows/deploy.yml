@@ -1,0 +1,19 @@
+name: Deploy to Git Pages
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - master
+jobs:
+  publish:
+    runs-on: [native-x86_64-linux, bigger-parallel]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Build and push
+        run: |
+          nix build .#docs -L --accept-flake-config
+          nix run nixpkgs#git-pages-cli -- \
+            "https://build-helm-chart.bartoostveen.nl" \
+            --parents \
+            --token=${{ forge.token }} \
+            --upload-dir=result/
