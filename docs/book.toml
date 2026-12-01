@@ -1,0 +1,7 @@
+[book]
+title = "build-helm-chart.nix"
+language = "en"
+src = "src"
+
+[output.html]
+git-repository-url = "https://git.bartoostveen.nl/bart/build-helm-chart.nix"

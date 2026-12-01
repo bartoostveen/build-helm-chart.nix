@@ -1,0 +1,10 @@
+/.envrc
+/.direnv
+/result*
+/repl-result*
+/*.tgz
+/dist/
+.vscode/
+.idea/
+*.swp
+.DS_Store
