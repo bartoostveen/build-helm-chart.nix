@@ -38,7 +38,10 @@
           command = pkgs.markdownlint-cli2;
           options = [ "--fix" ];
           includes = [ "*.md" ];
-          excludes = [ "CHANGELOG.md" ];
+          excludes = [
+            "CHANGELOG.md"
+            "changelog.d/**"
+          ];
         };
       };
     };
