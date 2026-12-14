@@ -136,13 +136,16 @@ let
 in
 {
   options.perSystem = flake-parts-lib.mkPerSystemOption (
-    { pkgs, ... }:
+    { config, pkgs, ... }:
 
     {
       options.helmCharts = {
         charts = mkOption {
           type = attrsOf (
             submodule (
+              let
+                configOuter = config;
+              in
               {
                 name,
                 config,
@@ -178,6 +181,7 @@ in
                       src = config.path;
                       inherit (config) version appVersion;
                       chartVersion = config.version;
+                      kubernetes-helm = configOuter.helmPackage;
                     };
                     defaultText = literalMD "runs `helm package`";
                     description = "The built chart package";
@@ -267,13 +271,25 @@ in
           '';
         };
 
+        helmPackage = mkOption {
+          type = package;
+          readOnly = true;
+          default =
+            if config.helmPlugins == [ ] then
+              pkgs.kubernetes-helm
+            else
+              pkgs.kubernetes-helm-wrapped.override { plugins = config.helmPlugins; };
+          description = "The Helm package used";
+        };
+
+        helmPlugins = mkOption {
+          type = listOf package;
+          default = [ ];
+          description = "List of Helm Plugins";
+        };
+
         devShell = {
           enable = mkEnableOption "the default devshell for helm charts";
-          helmPlugins = mkOption {
-            type = listOf package;
-            default = [ ];
-            description = "List of Helm Plugins";
-          };
           extraPackages = mkOption {
             type = listOf package;
             default = [ ];
@@ -310,12 +326,7 @@ in
         packages = [
           pkgs.kubectl
           pkgs.kustomize
-          (
-            if cfg.devShell.helmPlugins == [ ] then
-              pkgs.kubernetes-helm
-            else
-              pkgs.kubernetes-helm-wrapped.override { plugins = cfg.devShell.helmPlugins; }
-          )
+          cfg.helmPackage
         ]
         ++ unique (mapAttrsToList (_: chart: chart.release.towncrier) releaseCharts)
         ++ mapAttrsToList (name: _: releasePackages."tag-release-${name}") releaseCharts
