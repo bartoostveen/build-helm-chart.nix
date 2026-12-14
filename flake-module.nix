@@ -138,14 +138,14 @@ in
   options.perSystem = flake-parts-lib.mkPerSystemOption (
     { config, pkgs, ... }:
 
+    let
+      cfg = config.helmCharts;
+    in
     {
       options.helmCharts = {
         charts = mkOption {
           type = attrsOf (
             submodule (
-              let
-                configOuter = config;
-              in
               {
                 name,
                 config,
@@ -181,7 +181,7 @@ in
                       src = config.path;
                       inherit (config) version appVersion;
                       chartVersion = config.version;
-                      kubernetes-helm = configOuter.helmPackage;
+                      kubernetes-helm = cfg.helmPackage;
                     };
                     defaultText = literalMD "runs `helm package`";
                     description = "The built chart package";
@@ -275,10 +275,10 @@ in
           type = package;
           readOnly = true;
           default =
-            if config.helmPlugins == [ ] then
+            if cfg.helmPlugins == [ ] then
               pkgs.kubernetes-helm
             else
-              pkgs.kubernetes-helm-wrapped.override { plugins = config.helmPlugins; };
+              pkgs.kubernetes-helm-wrapped.override { plugins = cfg.helmPlugins; };
           description = "The Helm package used";
         };
 
