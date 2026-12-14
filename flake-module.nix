@@ -269,6 +269,11 @@ in
 
         devShell = {
           enable = mkEnableOption "the default devshell for helm charts";
+          helmPlugins = mkOption {
+            type = listOf package;
+            default = [ ];
+            description = "List of Helm Plugins";
+          };
           extraPackages = mkOption {
             type = listOf package;
             default = [ ];
@@ -305,7 +310,12 @@ in
         packages = [
           pkgs.kubectl
           pkgs.kustomize
-          pkgs.kubernetes-helm
+          (
+            if cfg.devShell.helmPlugins == [ ] then
+              pkgs.kubernetes-helm
+            else
+              pkgs.kubernetes-helm-wrapped.override { plugins = cfg.devShell.helmPlugins; }
+          )
         ]
         ++ unique (mapAttrsToList (_: chart: chart.release.towncrier) releaseCharts)
         ++ mapAttrsToList (name: _: releasePackages."tag-release-${name}") releaseCharts
