@@ -279,6 +279,7 @@ in
               pkgs.kubernetes-helm
             else
               pkgs.kubernetes-helm-wrapped.override { plugins = cfg.helmPlugins; };
+          defaultText = literalMD "`pkgs.kubernetes-helm`, wrapped with `helmPlugins` when set";
           description = "The Helm package used";
         };
 
